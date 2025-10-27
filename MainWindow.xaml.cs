@@ -50,41 +50,34 @@ namespace _27_10_25
             
 
 
-            List<int> IDs = new List<int>();
-            var notepadIDs = Process.GetProcessesByName("notepad").Select(x=>x.Id);
-
-            foreach (var notepad in notepadIDs) {
-                IDs.Add(notepad);
-                await Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"был - {notepad}\n"; });
-            }
-            await Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"\n\n"; });
-
+            var notepadIDS_Before = Process.GetProcessesByName("notepad").Select(x=>x.Id);
             
 
             process = new Process();
             process.StartInfo.FileName = "notepad.exe";
+            process.Exited += (sender, e) => Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"Процесс убит"; });
             process.EnableRaisingEvents = true;
             process.Start();
 
 
-            notepadIDs = Process.GetProcessesByName("notepad").Select(x => x.Id);
+            var notepadIDS_After = Process.GetProcessesByName("notepad").Select(x => x.Id);
 
-            foreach (var notepad in notepadIDs)
+            var OurCURRENTProcess = notepadIDS_After.Except(notepadIDS_Before);
+
+            foreach (var notepad in OurCURRENTProcess)
             {
-                Debug.WriteLine(notepad);
-                if (!IDs.Contains(notepad) || notepad == null) {
-                    await Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"новый - {notepad}\n\n_______ новая запись\n"; });
+                await Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"новый - {notepad}\n\n_______ новая запись\n"; });
 
-                    process.Exited += (sender, e) => Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"ПРОЦЕСС УЕБАН"; });
-                    
-                }
+                Process.GetProcessById(notepad).Exited += (sender, e) => Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"Процесс убит"; });
+
+
             }
         }
 
 
         public async void OnNotepadClosed()
         {
-            await Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"ПРОЦЕСС УЕБАН"; });
+            await Dispatcher.InvokeAsync(() => { GUI_TextOutput.Text += $"Процесс убит"; });
         }
 
         
